@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: minus-pilote
+    runtime: static
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
