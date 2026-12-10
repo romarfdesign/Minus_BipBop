@@ -1,0 +1,10 @@
+# Used when this folder is the root of a repository. In romarfdesign/Minus_BipBop the render.yaml at the
+# repository root (rootDir: minus-render) is the one Render reads.
+services:
+  - type: web
+    name: minus
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
