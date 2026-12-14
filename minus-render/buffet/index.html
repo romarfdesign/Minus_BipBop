@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#141a2e">
 <title>Minus · Sous le buffet</title>
 <meta name="claude:search" content="Pilote jouable du jeu Minus en cel-shading. Bip l'électricien et Bop le maçon, hauts de 2 cm, traversent la nuit le passage « Sous le buffet » : Bip se glisse dans le noir avec sa frontale pour rebrancher une guirlande, Bop ramasse des allumettes et construit un pont au-dessus d'une latte manquante. Cœur commun, faim, pile, échanges de ressources et gestes.">
@@ -413,6 +413,11 @@ body.touch #tbtns #tRun.on{background:rgba(255,107,43,.88);border-color:var(--in
 body.touch:has(#prompt.show:not(.no)) #tbtns #tAct{animation:actRdy 1.1s ease-in-out infinite}
 @keyframes actRdy{50%{transform:scale(1.07);box-shadow:3px 3px 0 var(--ink),0 0 0 7px rgba(246,185,59,.32)}}
 @media (max-height:340px){body.touch #mEmo:not([hidden]){grid-template-columns:repeat(6,52px)}body.touch #joy{width:100px;height:100px}body.touch #tbtns{grid-template-columns:70px 56px;grid-template-rows:44px 70px}body.touch #tbtns #tAct{width:70px;height:70px}body.touch #tbtns #tJump{width:56px;height:56px}body.touch #tbtns #tRun{width:44px;height:44px}.hs{width:40px;height:40px}.hs svg{width:27px;height:27px}body.touch #prompt{bottom:calc(var(--sb) + 74px)}}
+
+/* no page zoom: a double tap or a pinch must never move the game */
+html,body{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+button,input,label,#hud,#tbtns,#joy,#title,#end,#wheel,#intro,.card{touch-action:manipulation}
+#c,#joy{touch-action:none}
 
 </style>
 <div id="hud" hidden>
@@ -1818,6 +1823,19 @@ $('#mSlots').addEventListener('click',e=>{const b=e.target.closest('[data-tap]')
   if(k==='eat')eat(act());else if(k==='lamp')toggleLamp();else openWheel();mClose();b.blur()});
 canvas.addEventListener('pointerdown',()=>{if(TOUCH)mClose()});
 $('#joy').addEventListener('pointerdown',()=>mClose());
+
+/* the page never zooms: block double-tap and pinch, and snap back if the browser zoomed anyway */
+(function noZoom(){
+  const VP=document.querySelector('meta[name=viewport]'),base=VP.getAttribute('content');
+  const reset=()=>{const vv=window.visualViewport;if(!vv||vv.scale<=1.01)return;VP.setAttribute('content',base.replace(/maximum-scale=[^,]*,?/,'')+',maximum-scale=1.0001');requestAnimationFrame(()=>VP.setAttribute('content',base))};
+  ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault()},{passive:false}));
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  let lastEnd=0;document.addEventListener('touchend',e=>{const now=performance.now(),t=e.target;
+    if(now-lastEnd<320&&!(t.closest&&t.closest('button,input,a,label,[data-tap]')))e.preventDefault();lastEnd=now},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+  if(window.visualViewport){let t=0;visualViewport.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(reset,250)})}
+  addEventListener('orientationchange',()=>setTimeout(reset,300));
+})();
 
 step('Prêt !',100);
 for(let i=0;i<3;i++)update(1/60);
