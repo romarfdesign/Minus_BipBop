@@ -228,7 +228,8 @@ body.touch #tbtns{grid-template-columns:auto auto;grid-template-areas:". run" "a
 .tTagIn b{font:400 25px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--c)}
 .tTagIn small{font-size:12.5px;color:var(--muted)}
 .tMenu{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);display:flex;gap:12px;align-items:center;pointer-events:auto}
-.tMenu #tCtl{color:var(--ink)}
+.tMenu #tCtl,.tMenu #tMus{color:var(--ink)}
+.tMenu #tMus[data-on='0'] .ml{opacity:.6}
 .tMenu .big{font-size:30px;min-height:60px;padding:0 30px;align-self:auto}
 .tMenu .big kbd{font-size:11px;margin-left:6px}
 .tFoot{position:absolute;right:16px;bottom:12px;font-size:12px;color:rgba(255,250,240,.55)}
@@ -1347,7 +1348,7 @@ const _hw=new V3();
 function koStart(){if(G.ko)return;NET.mute++;NET.allow++;try{koStart0()}finally{NET.mute--;NET.allow--}}
 function koStart0(){G.ko=true;G.koT=0;hitStop(.16);slowMo(.55,.45);G.shake=.6;flash();sfx('ko');$('#cards').classList.add('ko');
   chars.forEach(ch=>{ch.ko=true;ch.exprT=0;ch.koT=-ch.i*.16;ch.koFall=0;ch.koV=0;ch.koHit=false;if(ch.act){ch.act=null}ch.emote=null;ch.faceYaw=null;ch.vel.set(0,0);if(ch===bop&&bop.hammer.parent!==bop.J.spine)holster(bop)});
-  const Q=f=>()=>{NET.mute++;NET.allow++;try{f()}finally{NET.mute--;NET.allow--}};G.timers.push({t:G.t+1.25,f:Q(()=>{$('#ko').classList.add('show');sfx('tweet')})});G.timers.push({t:G.t+2.2,f:Q(()=>sfx('tweet'))});G.timers.push({t:G.t+3.7,f:Q(()=>{$('#ko').classList.remove('show');showEnd(false)})})}
+  const Q=f=>()=>{NET.mute++;NET.allow++;try{f()}finally{NET.mute--;NET.allow--}};G.timers.push({t:G.t+1.25,f:Q(()=>{$('#ko').classList.add('show');sfx('tweet')})});G.timers.push({t:G.t+2.2,f:Q(()=>sfx('tweet'))});G.timers.push({t:G.t+3.7,f:Q(()=>{$('#ko').classList.remove('show');if(typeof koEnd==='function')koEnd();else showEnd(false)})})}
 function koPose(T,c,dt){c.koT+=dt;const t=Math.max(0,c.koT),st=1-sst(.82,1.0,t),ly=sst(.9,1.2,t);
   if(c.koT<0)return null;
   if(st>.01){const w=Math.sin(t*10+c.i*2),w2=Math.sin(t*8.3+1+c.i);
@@ -1949,7 +1950,7 @@ addEventListener('keydown',e=>{if(TT.on&&(e.code==='Enter'||e.code==='Space')&&$
 function netLog(...a){NET.log.push([Date.now()%100000,...a]);if(NET.log.length>40)NET.log.shift()}
 function netCmd(k,...a){if(!NET.guest)return;NET.cmds.push([++NET.seq,k,...a]);netLog('cmd',NET.seq,k);if(NET.cmds.length>24)NET.cmds.shift()}
 /* who simulates whom */
-function netAuth(c){return c===bip||!!(G.won||c.slide||c.ko||c.glide)}
+function netAuth(c){return c===bip||!!(G.won||c.slide||c.ko||c.glide||G.corkT)}
 function netSim(c){if(!NET.started)return true;return NET.host?netAuth(c):(c===bop&&!c.netAuth&&!G.won)}
 /* a character driven from the network: dead-reckoning + smoothing */
 const _np=new V3();
@@ -1979,13 +1980,13 @@ function netCharIn(c,a,own){c.faim=a[10];if(c===bip)bip.pile=a[11];c.inv.miette=
 function netSnap(){const g={};for(const k in G){const v=G[k];if(typeof v==='number')g[k]=r3(v);else if(typeof v==='boolean'||typeof v==='string')g[k]=v}if(G.de)g.de=G.de;
   return{rid:NET.rid,g,ach:[...G.ach],ch:chars.map(netChar),it:netItems(),cr:netCrit(),lv:netLvOut(),ack:NET.lastCmd,ev:NET.ev}}
 function netSnapIn(s){
-  if(s.rid!==NET.remRid){NET.remRid=s.rid;NET.koSeen=false;NET.lastEv=Math.max(NET.lastEv,0);$('#end').classList.remove('show');resetLevel();NET.vproj.forEach(p=>p.m.removeFromParent());NET.vproj.length=0}
+  if(s.rid!==NET.remRid){NET.remRid=s.rid;NET.koSeen=false;NET.lastEv=Math.max(NET.lastEv,0);$('#end').classList.remove('show');resetLevel();NET.vproj.forEach(p=>p.m.removeFromParent());NET.vproj.length=0;if(s.rid>0&&typeof levelBegin==='function')levelBegin()}
   const g=s.g,wasKo=G.ko,wasWon=G.won;for(const k in g){if(k==='ko'||k==='won'||k==='de')continue;G[k]=g[k]}if(g.de)G.de=JSON.parse(JSON.stringify(g.de));
   G.ach=new Set(s.ach);chars.forEach((c,i)=>netCharIn(c,s.ch[i],c===act()));netItemsIn(s.it);netCritIn(s.cr);netLvIn(s.lv);
   NET.cmds=NET.cmds.filter(c=>c[0]>s.ack);
   for(const e of s.ev)if(e[0]>NET.lastEv){NET.lastEv=e[0];netReplay(e)}
   if(g.ko&&!wasKo&&!NET.koSeen){NET.koSeen=true;NET.allow++;try{koStart()}finally{NET.allow--}}
-  if(g.won&&!wasWon){G.won=true;G.winT=0;NET.allow++;try{finale(gear,PIECE_N,g.finAx)}finally{NET.allow--}}
+  if(g.won&&!wasWon){G.won=true;G.winT=0;NET.allow++;try{typeof revealStart==='function'?revealStart():finale(gear,PIECE_N,g.finAx)}finally{NET.allow--}}
   netLvSync()}
 function netReplay(e){const k=e[1],a=e[2];NET.replay++;try{switch(k){
   case 's':sfx(a[0]);break;case 'y':say(chars[a[0]],a[1]);break;case 'n':if(NPCS[a[0]])npcSay(NPCS[a[0]],a[1]);break;case 'o':toast(a[0],a[1],a[2]);break;case 'f':flash(a[0]);break;
@@ -2001,7 +2002,7 @@ function netRun(c,k,a){const o=other(c);switch(k){
   case 'give':if(dist(c,o)<=3.2)give(c,o,a[0]);break;case 'throw':if(c.inv[a[0]]>0)throwTo(c,o,a[0]);break;
   case 'hurt':G.heart=Math.max(0,G.heart-a[0]);if(a[1])say(c,a[1]);break;
   case 'again':netAgain();break}}
-function netAgain(){if(!NET.host)return;NET.rid++;NET.lastCmd=NET.lastCmd;$('#end').classList.remove('show');resetLevel();G.run=true}
+function netAgain(){if(!NET.host)return;NET.rid++;NET.lastCmd=NET.lastCmd;$('#end').classList.remove('show');resetLevel();if(typeof levelBegin==='function')levelBegin();else G.run=true}
 /* lobby & transport */
 function netPres(){const me={app:'minus',lv:LEVEL_ID,r:NET.role,rd:NET.ready?1:0,cd:NET.cd?1:0,st:NET.started?1:0,S:null,i:null,h:null,c:null,e:null};
   if(NET.host&&NET.started)me.S=netSnap();
@@ -2038,7 +2039,7 @@ function netTick(rdt){if(!NET.duo)return;const now=performance.now();
     for(const c of P.c||[])if(c[0]>NET.lastCmd){NET.lastCmd=c[0];netLog('run',c[0],c[1],busy(bop)?'busy':'');try{netRun(bop,c[1],c.slice(2))}catch(e){console.warn('cmd',e)}}}
   for(let i=NET.vproj.length-1;i>=0;i--){const p=NET.vproj[i];p.t+=rdt;const k=Math.min(1,p.t/p.T);p.m.position.lerpVectors(p.from,p.to,k);p.m.position.y=lerp(p.from.y,p.to.y,k)+Math.sin(k*PI)*p.h;p.m.rotation.x+=rdt*9;if(k>=1){p.m.removeFromParent();NET.vproj.splice(i,1)}}}
 function netStartPlay(){NET.host=NET.role==='bip';NET.guest=NET.role==='bop';NET.lastEv=-1;NET.remRid=-1;document.body.classList.add('duo');TT.leaving=true;TT.q.length=0;bop.over=null;NET.pSeen=performance.now();sfx('chime');chars.forEach(c=>{lookAtC(c,'cam');setE(c,'joie');play(c,'cheer')});
-  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();if(NET.host)G.run=true;$('#intro').classList.remove('show');irisTo(0,1.25,.65)})},650)}
+  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();$('#intro').classList.remove('show');if(typeof levelBegin==='function')levelBegin();else if(NET.host)G.run=true;irisTo(0,1.25,.65)})},650)}
 /* lobby UI */
 const lobbyEl=$('#tDuo');
 function lobbyMsg(t){$('#dMsg').textContent=t}
