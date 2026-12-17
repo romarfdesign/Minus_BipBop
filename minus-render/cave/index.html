@@ -1935,7 +1935,7 @@ function irisTo(r0,r1,T,done,cx=50,cy=58){const t0=performance.now();irisEl.styl
   const st=n=>{const k=Math.min(1,(n-t0)/(T*1000)),e=r1<r0?k*k*(3-2*k):1-Math.pow(1-k,3);irisEl.style.setProperty('--r',(lerp(r0,r1,e)*100).toFixed(2)+'vmax');if(k<1)requestAnimationFrame(st);else{if(r1>=1){irisEl.style.display='none';irisEl.style.pointerEvents='none'}done&&done()}};requestAnimationFrame(st)}
 function goPlay(direct){if(TT.leaving||!TT.on)return;if(!direct){audioInit();sfx('pop');$('#tChapSel').hidden=false;$('#tMode').hidden=true;$('#tDuo').hidden=true;chapRender();$('#lv11').focus();return}TT.leaving=true;audioInit();sfx('chime');TT.q.length=0;
   chars.forEach(c=>{lookAtC(c,'cam');setE(c,'joie');play(c,'cheer')});bop.over=null;
-  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();if(!prologueSeen()&&!NET.duo)cinePlay(()=>levelBegin());else levelBegin();irisTo(0,1.25,.65)})},750)}
+  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();if(!prologueSeen()&&!NET.duo)prologuePlay(()=>levelBegin());else levelBegin();irisTo(0,1.25,.65)})},750)}
 function toTitle(){if(NET.duo)netLeave();irisTo(1.25,0,.45,()=>{$('#end').classList.remove('show');titleOn();irisTo(0,1.25,.65)})}
 $('#tPlay').addEventListener('click',()=>goPlay());
 $('#tPlay').addEventListener('pointerenter',()=>{if(!TT.on||TT.leaving)return;chars.forEach(c=>{lookAtC(c,'cam');setE(c,'joie');c.land=.3});if(!bip.emote)play(bip,'startle');sfx('pop')});

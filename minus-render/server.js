@@ -7,7 +7,7 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 // The game files normally live in ./public, but a flat upload (everything at the root) works too.
 const PUB = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' , '.mp4': 'video/mp4'};
 
 const server = http.createServer((req, res) => {
   let url = '/';
@@ -18,6 +18,20 @@ const server = http.createServer((req, res) => {
   if (url.endsWith('/')) url += 'index.html';
   const file = path.normalize(path.join(PUB, url));
   if (!file.startsWith(PUB) || !TYPES[path.extname(file)] || /server\.js$|package|node_modules/.test(file)) { res.writeHead(404); return res.end('Not found'); }
+  // films: streamed with byte ranges (Safari and iOS will not play a video without them)
+  if (file.endsWith('.mp4')) {
+    return fs.stat(file, (err, st) => {
+      if (err) { res.writeHead(404); return res.end('Not found'); }
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      const head = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+      if (!m) { res.writeHead(200, { ...head, 'Content-Length': st.size }); return fs.createReadStream(file).pipe(res); }
+      let a = m[1] === '' ? st.size - Number(m[2]) : Number(m[1]), b = m[1] !== '' && m[2] !== '' ? Number(m[2]) : st.size - 1;
+      a = Math.max(0, a); b = Math.min(st.size - 1, b);
+      if (a > b) { res.writeHead(416, { 'Content-Range': 'bytes */' + st.size }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
+      fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    });
+  }
   fs.readFile(file, (err, data) => {
     if (err) {
       if (url === '/index.html') {
