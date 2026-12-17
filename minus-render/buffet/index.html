@@ -713,7 +713,7 @@ function makeFace(head,o,MT){
     const tilt=new THREE.Group();g.add(tilt);const scl=mesh(sph(o.er),MT.eyeW,false);tilt.add(scl);
     const pup=new THREE.Group();tilt.add(pup);const pp=mesh(sph(o.er*.5,28,18),MT.pupil,false);pp.position.z=o.er*.8;pp.scale.z=.42;pup.add(pp);
     const hl=mesh(sph(o.er*.13,12,8),MT.hi,false);hl.position.set(o.er*.18,o.er*.2,o.er*1.0);pup.add(hl);
-    const lu=mesh(sph(o.er*1.08,32,16,0,PI*2,0,PI/2),MT.lid,false);tilt.add(lu);const ll=mesh(sph(o.er*1.07,32,16,0,PI*2,PI/2,PI/2),MT.lid,false);tilt.add(ll);
+    const lu=mesh(sph(o.er*1.045,48,24,0,PI*2,0,PI/2),MT.lid,false);tilt.add(lu);const ll=mesh(sph(o.er*1.04,48,24,0,PI*2,PI/2,PI/2),MT.lid,false);tilt.add(ll);
     const ring=mesh(new THREE.TorusGeometry(o.er*1.02,o.er*.07,8,32),MT.lash,false);tilt.add(ring);
     const sp=mesh(new THREE.CircleGeometry(o.er*.9,28),new THREE.MeshBasicMaterial({map:spiralTex,transparent:true}),false);sp.position.z=o.er*1.01;sp.visible=false;tilt.add(sp);
     F.eyes.push({s,tilt,pup,pp,lu,ll,sp});
@@ -746,7 +746,9 @@ function faceUpdate(c,dt){
 
 /* ---------- characters ---------- */
 const PAL={orange:0xff6b2b,teal:0x1d9aa0,cream:0xfff3dd,pants:0x5b6b84,boot:0x45323a,bopBoot:0xc58449,hat:0xffffff,skinA:0xffcfa8,skinB:0xc48356,hair:0x3a2733};
-function charMats(skin){return{skin:M(skin),lid:M(skin),eyeW:M(0xfbf8f2),pupil:M(0x1a1210),hi:basic(0xffffff),brow:M(PAL.hair),mouth:M(0x5a1e1a),teeth:M(0xfbf6ea),tongue:M(0xe56b6f),lash:M(0x2a1e2e)}}
+const noseGrad=(()=>{const d=new Uint8Array([120,120,120,255,175,175,175,255,215,215,215,255,245,245,245,255]);const t=new THREE.DataTexture(d,4,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
+function noseMat(skin){const c=new THREE.Color(skin).lerp(new THREE.Color(0xe9826e),.22);return new THREE.MeshToonMaterial({color:c,gradientMap:noseGrad})}
+function charMats(skin){return{skin:M(skin),lid:new THREE.MeshToonMaterial({color:skin,gradientMap:noseGrad}),eyeW:M(0xfbf8f2),pupil:M(0x1a1210),hi:basic(0xffffff),brow:M(PAL.hair),mouth:M(0x5a1e1a),teeth:M(0xfbf6ea),tongue:M(0xe56b6f),lash:M(0x2a1e2e)}}
 function hand(par,k,MT,sd,F,side){const h=new THREE.Group();h.userData.hand=true;par.add(h);const palm=mesh(sph(1,20,14),MT.skin);palm.scale.set(.05*k,.085*k,.075*k);palm.position.y=-.07*k;h.add(palm);
   const fg=new THREE.Group();fg.position.y=-.115*k;h.add(fg);for(const z of[-.045,0]){const f=mesh(capG(.026*k,.05*k),MT.skin);f.position.set(0,-.035*k,z*k);f.rotation.x=z*2.2;fg.add(f)}
   const ix=new THREE.Group();ix.position.set(0,-.115*k,.045*k);h.add(ix);const fi=mesh(capG(.026*k,.055*k),MT.skin);fi.position.set(0,-.04*k,0);fi.rotation.x=.1;ix.add(fi);
@@ -766,7 +768,7 @@ function buildBip(){
   const hp=new THREE.Group();hp.position.y=1.62;root.add(hp);C.J.head=hp;
   const head=mesh(sph(1,48,36),MT.skin);head.scale.set(.4,.47,.41);hp.add(head);C.headMesh=head;
   for(const s of[-1,1])ear(head,s,MT,-.02,.22,0xd98f68);
-  const nose=mesh(capG(.15,.34),MT.skin);nose.rotation.x=2.05;nose.position.set(0,-.2,1.05);head.add(nose);
+  const nose=mesh(capG(.15,.34),noseMat(PAL.skinA));nose.rotation.x=2.05;nose.position.set(0,-.2,1.05);head.add(nose);nose.receiveShadow=false;
   C.F=makeFace(head,{ex:.34,ey:.16,er:.3,br:.065,bl:.3,byo:.45,mp:-.55},MT);
   const frame=M(0x2a2420);for(const s of[-1,1]){const d=new V3(s*.34,.16,1).normalize();const g=new THREE.Group();g.position.copy(d).multiplyScalar(1.12);g.quaternion.setFromUnitVectors(Z,d);head.add(g);const fr=mesh(new THREE.TorusGeometry(.33,.045,12,40),frame,false);g.add(fr);const ln=mesh(new THREE.CircleGeometry(.32,40),M(0xdff2ff,{transparent:true,opacity:.18}),false);ln.position.z=.01;g.add(ln);const tm=mesh(new THREE.BoxGeometry(.05,.05,.95),frame,false);tm.position.set(s*.85,.16,.47);tm.rotation.y=-s*.33;head.add(tm)}
   const bridge=mesh(new THREE.TorusGeometry(.09,.035,8,16,PI),frame,false);bridge.position.set(0,.22,1.08);head.add(bridge);
@@ -801,7 +803,7 @@ function buildBop(){
   const hp=new THREE.Group();hp.position.y=1.33;root.add(hp);C.J.head=hp;
   const head=mesh(sph(1,48,36),MT.skin);head.scale.set(.47,.43,.45);hp.add(head);C.headMesh=head;
   for(const s of[-1,1]){ear(head,s,MT,-.05,.22,0x8f5534);const ch=mesh(sph(.22,18,14),M(0xe9826e,{transparent:true,opacity:.45}),false);ch.scale.set(1,.6,.3);ch.position.set(s*.52,-.4,.78);ch.lookAt(s*1.2,-.7,2);head.add(ch)}
-  const nose=mesh(sph(.27,28,20),MT.skin);nose.scale.set(1.1,.9,.85);nose.position.set(0,-.26,.98);head.add(nose);
+  const nose=mesh(sph(.27,48,36),noseMat(PAL.skinB));nose.scale.set(1.05,.88,.85);nose.position.set(0,-.31,.97);head.add(nose);nose.receiveShadow=false;
   C.F=makeFace(head,{ex:.32,ey:-.04,er:.27,br:.08,bl:.28,byo:.29,mp:-.6},MT);
   const hm=M(PAL.hat,{side:THREE.DoubleSide});const hat=new THREE.Group();C.hat=hat;hat.position.y=.36;hat.rotation.set(-.22,0,.05);hat.scale.set(1,.96,1.05);head.add(hat);
   const prof=[[.97,-.05],[1.08,-.045],[1.15,-.01],[1.19,.04],[1.15,.075],[1.05,.07],[1.02,.13],[1.0,.3],[.95,.52],[.84,.72],[.66,.88],[.42,.98],[.2,1.02],[0,1.035]];
@@ -1220,7 +1222,17 @@ function cineBuild(){if(CIN.built)return;CIN.built=true;
   const tileM=M(0xffffff,{map:tileT});const tp=mesh(new THREE.PlaneGeometry(76,96),tileM,false);tp.rotation.x=-PI/2;tp.position.set(122,.15,100);kc.add(tp);
   CINE.tile=cb(18,3,18,M(0x2f6f73),140,9,100,kc);
   ccyl(.6,.6,90,inkM,95,215,245,kc,6);const shade=ccyl(6,22,18,M(0xd85c4d),95,162,245,kc,20);CINE.bulb=csph(6,M(0xfff4d6,{emissive:0xffd38a,ei:0}),95,152,245,kc);
-  const crois=new THREE.Group();{const m=mesh(new THREE.TorusGeometry(.16,.085,8,14,PI*1.25),M(0xf0b25c));m.rotation.z=-.3;crois.add(m)}CINE.crois=crois;
+  const crois=new THREE.Group();{
+    /* a real croissant: a tapered crescent with its rolled layers, held across the teeth (not over the nose) */
+    const R=.15,a0=-PI*.62,a1=PI*.62,SEG=48,RAD=18;
+    class Arc extends THREE.Curve{getPoint(t,v=new V3()){const a=a0+(a1-a0)*t;return v.set(Math.sin(a)*R,-Math.cos(a)*R*.55,0)}}
+    const g=new THREE.TubeGeometry(new Arc(),SEG,.07,RAD,false),p=g.attributes.position,c=new V3(),q=new V3(),cu=new Arc();
+    for(let i=0;i<=SEG;i++){const t=i/SEG,f=(.3+.7*Math.pow(Math.sin(PI*t),.55))*(1+.1*Math.pow(Math.cos(t*PI*7),2));cu.getPoint(t,c);
+      for(let j=0;j<=RAD;j++){const k=i*(RAD+1)+j;q.fromBufferAttribute(p,k).sub(c).multiplyScalar(f);q.y*=.82;p.setXYZ(k,c.x+q.x,c.y+q.y,c.z+q.z)}}
+    g.computeVertexNormals();
+    const tex=draw(256,32,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c9792e');gr.addColorStop(.5,'#f2b862');gr.addColorStop(1,'#c9792e');x.fillStyle=gr;x.fillRect(0,0,w,h);
+      x.strokeStyle='rgba(140,70,20,.55)';x.lineWidth=3;for(let k=1;k<7;k++){const u=k/7*w;x.beginPath();x.moveTo(u-6,0);x.quadraticCurveTo(u+4,h/2,u-6,h);x.stroke()}});
+    const m=mesh(g,new THREE.MeshToonMaterial({color:0xffffff,map:tex,gradientMap:noseGrad}));m.rotation.x=PI/2;crois.add(m)}CINE.crois=crois;
   /* the attic */
   const at=cg(AX,0,0);CINE.at=at;
   const plank=parquet.clone();plank.wrapS=plank.wrapT=THREE.RepeatWrapping;plank.repeat.set(7,5);plank.needsUpdate=true;
@@ -1426,7 +1438,7 @@ shot(BAR*4,{enter(){camera.near=2;camera.far=9000;camera.updateProjectionMatrix(
 shot(BAR*2,{tick(L){camKeys(L,[[0,[250,96,700],[400,120,250],40,-.05],[BAR*2,[470,104,640],[450,126,236],36,.03]],EX,.5)}});
 shot(BAR,{tick(L){camKeys(L,[[0,[-330,195,330],[-330,190,-47],40],[BAR,[-330,192,40],[-330,190,-47],52,0,ei]],EX)}});
 shot(BAR*3,{enter(){camera.near=.04;camera.far=4000;camera.updateProjectionMatrix();CS.background=new THREE.Color(0x1a1830);CS.fog=new THREE.FogExp2(0x1a1830,.0005);cHemi.color.set(0x8fa3d8);cHemi.groundColor.set(0x3a2c3a);cHemi.intensity=.42;cKey.color.set(0x9fb6ff);cKey.intensity=.45;cWarm.intensity=0;CINE.bulb.material.emissiveIntensity=0;CIN.ms=2.2;
-    putC(bip,200,0,52,PI,AS);putC(bop,100,0,100,PI/2,AS);CINE.crois.position.set(0,-.12,.42);bop.J.head.add(CINE.crois);CIN.S.quest=1;CINE.on=0},
+    putC(bip,200,0,52,PI,AS);putC(bop,100,0,100,PI/2,AS);CINE.crois.position.set(0,-.25,.5);CINE.crois.rotation.set(.12,0,0);bop.J.head.add(CINE.crois);CIN.S.quest=1;CINE.on=0},
   tick(L){camKeys(L,[[0,[262,150,244],[196,96,52],52],[BAR*3,[240,138,214],[198,98,50],44]],0,.8);sayAt(L,.3,bip,'Logiquement… la lumière.',2.2);onceAt(L,BAR*1.55,()=>play(bip,'plug'));
     onceAt(L,BAR*2,()=>{sfx('click');CINE.on=1;setE(bip,'joie');cflash(.28,.6,'#ffd38a');emit(PG,95,150,245,40,{color:0xffd38a,speed:40,life:.8,size:2.4,drag:3})});
     const k=CINE.on?eo(clamp((L.t-BAR*2)/.5,0,1)):0;cHemi.intensity=.42+.62*k;cHemi.color.lerpColors(new THREE.Color(0x8fa3d8),new THREE.Color(0xfff1dc),k);cWarm.position.set(95,150,245);cWarm.intensity=1.7*k;CINE.bulb.material.emissiveIntensity=1.8*k;
@@ -2901,7 +2913,7 @@ titleOn();renderer.compile(TS,tCam);
 setTimeout(()=>{$('#load').classList.add('gone');titleOn();$('#tPlay').focus()},250);
 requestAnimationFrame(t=>{last=t;frame(t)});
 window.__minus={G,chars,bip,bop,stashAnim,eat,give,EMO,attachHand,itemMesh,showBack:n=>{backMatches.forEach((b,i)=>b.visible=i<n);backMatches.tie.visible=n>0},cam,ITEMS,play,setActive,setView,update,render:()=>renderer.render(scene,camera),keys,start:()=>{if(TT.on)titleOff();$('#intro').classList.remove('show');G.run=true},TT,titleOn,titleOff,goPlay,titleFrame,tCam,TS,COL,finDir,gear,koStart,sparkBurst,FX,set runToggle(v){runToggle=v},
-  action,eat,openWheel,chooseWheel,toggleLamp,toggleFollow,guirlandeOn,win,startAct,bridgeItem,toyItem,plugItem,corkItem,levelBegin,Engine,TRACKS,CIN,cinePlay,cineStop,VID,prologuePlay,vidEnd,cineFrame,CINE,SHOTS,cineBuild,cineFx,giantPose,makeGiant,GSKINS,CS,camAt,renderer,revealStart,corkPush,STAMPS,CPS,respawnAt,koEnd,MUS,musToggle,levelCard,kitchen,REV,MATCHES,get holdE(){return holdE},set holdE(v){holdE=v},litAt,showEnd,resetLevel,camera,scene,NET,netSnap,netJoin,netRole,netLeave,netPres};
+  action,eat,openWheel,chooseWheel,toggleLamp,toggleFollow,guirlandeOn,win,startAct,bridgeItem,toyItem,plugItem,corkItem,levelBegin,Engine,TRACKS,CIN,cinePlay,cineStop,scene,VID,prologuePlay,vidEnd,cineFrame,CINE,SHOTS,cineBuild,cineFx,giantPose,makeGiant,GSKINS,CS,camAt,renderer,revealStart,corkPush,STAMPS,CPS,respawnAt,koEnd,MUS,musToggle,levelCard,kitchen,REV,MATCHES,get holdE(){return holdE},set holdE(v){holdE=v},litAt,showEnd,resetLevel,camera,scene,NET,netSnap,netJoin,netRole,netLeave,netPres};
 }
 </script>
 </body>
