@@ -484,7 +484,7 @@ button,input,label,#hud,#tbtns,#joy,#title,#end,#wheel,#intro,.card{touch-action
 <div id="tbtns"><button class="btn su round" id="tAct"><span class="tl">Agir</span></button><button class="btn round" id="tJump" aria-label="Sauter"><span data-ico="saut" data-s="34" data-sh="0"></span><span class="tl">Saut</span></button><button class="btn round" id="tSwap">Perso</button><button class="btn round" id="tRun" aria-pressed="false" aria-label="Courir"><span data-ico="courir" data-s="26" data-sh="0"></span><span class="tl">Courir</span></button></div>
 
 <section id="title" aria-label="Écran titre">
-  <div class="tTop"><div id="tLogo"></div><div class="tChap"><b>Chapitre 2</b> · La cave</div></div>
+  <div class="tTop"><div id="tLogo"></div><div class="tChap"><b>Chapitre 5</b> · La cave (pilote)</div></div>
   <div class="tTag" id="tagBip" style="--c:var(--bip)"><div class="tTagIn"><b>Bip</b><small>l’électricien · 2,1 cm</small></div></div>
   <div class="tTag" id="tagBop" style="--c:var(--bop)"><div class="tTagIn"><b>Bop</b><small>le maçon · 2 cm</small></div></div>
   <nav class="tMenu" aria-label="Menu"><button class="btn or big" id="tPlay">Jouer <kbd>Entrée</kbd></button><button class="btn" id="tCtl">Commandes</button></nav>
@@ -1908,7 +1908,7 @@ function loopBeats(L){
   tq(L+7.1,()=>{lookAtC(bip,'cam');lookAtC(bop,'cam');setE(bip,'joie');setE(bop,'joie')})}
 function resizeTitle(){const a=innerWidth/innerHeight;tCam.aspect=a;const d=Math.max(10.3,5.2/a/.536);tCam.position.set(.05,1.1,d);tCam.lookAt(.05,2.05+(d-10.3)*.04,0);tCam.updateProjectionMatrix()}
 addEventListener('resize',resizeTitle);
-function titleOn(){TT.on=true;['#tMode','#tDuo','#tChapSel'].forEach(q=>$(q).hidden=true);G.run=false;document.body.classList.add('titling');$('#hud').hidden=true;['#intro','#end'].forEach(s=>$(s).classList.remove('show'));BUB.forEach(b=>{b.el.classList.remove('show');b.until=0});
+function titleOn(){TT.on=true;['#tMode','#tDuo','#tChapSel'].forEach(q=>{const e=$(q);if(e)e.hidden=true});G.run=false;document.body.classList.add('titling');$('#hud').hidden=true;['#intro','#end'].forEach(s=>$(s).classList.remove('show'));BUB.forEach(b=>{b.el.classList.remove('show');b.until=0});
   koReset();chars.forEach((c,i)=>{TS.add(c.root);c.blob.visible=false;c.root.visible=true;Object.assign(c,{emote:null,act:null,slide:null,ko:false,move:0,runK:0,land:0,talk:0,dizzy:0,follow:false,faceYaw:null,dark:false,wScared:0,wGrope:0,tLook:0,tLs:0,tPitch:0,eyeY:0});
     c.vel.set(0,0);c.x.fill(0);c.v.fill(0);c.p.set(TPOS[i][0],TPOS[i][1],TPOS[i][2]);c.yaw=TPOS[i][3];c.inv.miette=i?2:3;c.inv.pile=i?2:0});
   hold(bop,'R',bop.hammer,'hammer');bop.over=HAM_SHOULDER;bip.over=null;
@@ -1933,9 +1933,9 @@ addEventListener('pointermove',e=>{if(!TT.on)return;TT.ptr.x=e.clientX/innerWidt
 const irisEl=$('#iris');
 function irisTo(r0,r1,T,done,cx=50,cy=58){const t0=performance.now();irisEl.style.display='block';irisEl.style.pointerEvents='auto';irisEl.style.setProperty('--x',cx+'%');irisEl.style.setProperty('--y',cy+'%');
   const st=n=>{const k=Math.min(1,(n-t0)/(T*1000)),e=r1<r0?k*k*(3-2*k):1-Math.pow(1-k,3);irisEl.style.setProperty('--r',(lerp(r0,r1,e)*100).toFixed(2)+'vmax');if(k<1)requestAnimationFrame(st);else{if(r1>=1){irisEl.style.display='none';irisEl.style.pointerEvents='none'}done&&done()}};requestAnimationFrame(st)}
-function goPlay(direct){if(TT.leaving||!TT.on)return;if(!direct){audioInit();sfx('pop');$('#tChapSel').hidden=false;$('#tMode').hidden=true;$('#tDuo').hidden=true;chapRender();$('#lv11').focus();return}TT.leaving=true;audioInit();sfx('chime');TT.q.length=0;
+function goPlay(direct){if(TT.leaving||!TT.on)return;if(!direct){audioInit();sfx('pop');$('#tMode').hidden=false;$('#tDuo').hidden=true;$('#mSolo').focus();return}TT.leaving=true;audioInit();sfx('chime');TT.q.length=0;
   chars.forEach(c=>{lookAtC(c,'cam');setE(c,'joie');play(c,'cheer')});bop.over=null;
-  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();if(!prologueSeen()&&!NET.duo)prologuePlay(()=>levelBegin());else levelBegin();irisTo(0,1.25,.65)})},750)}
+  setTimeout(()=>{sfx('swoosh');irisTo(1.25,0,.5,()=>{titleOff();G.run=true;canvas.focus();irisTo(0,1.25,.65)})},750)}
 function toTitle(){if(NET.duo)netLeave();irisTo(1.25,0,.45,()=>{$('#end').classList.remove('show');titleOn();irisTo(0,1.25,.65)})}
 $('#tPlay').addEventListener('click',()=>goPlay());
 $('#tPlay').addEventListener('pointerenter',()=>{if(!TT.on||TT.leaving)return;chars.forEach(c=>{lookAtC(c,'cam');setE(c,'joie');c.land=.3});if(!bip.emote)play(bip,'startle');sfx('pop')});
