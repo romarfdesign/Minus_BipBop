@@ -1,7 +1,7 @@
 # Minus · pilotes jouables
 
 Jeu d'aventure à deux : Bip et Bop, réduits à 2 cm.
-`index.html` (accueil), `buffet/` (chapitre 1), `cave/` (chapitre 2).
+`index.html` (ouvre l'écran titre), `buffet/` (le jeu, chapitre 1), `cave/` (pilote du chapitre 5).
 
 ## Jouer à deux
 Chaque joueur ouvre le même chapitre sur son appareil, choisit **Jouer → À deux**,

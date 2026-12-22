@@ -15,6 +15,8 @@ const server = http.createServer((req, res) => {
   if (url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
   // /buffet -> /buffet/ so that the page's relative links keep working
   if (/^\/(buffet|cave)$/.test(url)) { res.writeHead(301, { Location: url + '/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }); return res.end(); }
+  // the site opens on the title screen
+  if (url === '/') { res.writeHead(302, { Location: '/buffet/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''), 'Cache-Control': 'no-store' }); return res.end(); }
   if (url.endsWith('/')) url += 'index.html';
   const file = path.normalize(path.join(PUB, url));
   if (!file.startsWith(PUB) || !TYPES[path.extname(file)] || /server\.js$|package|node_modules/.test(file)) { res.writeHead(404); return res.end('Not found'); }
