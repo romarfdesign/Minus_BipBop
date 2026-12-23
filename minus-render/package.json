@@ -1,6 +1,6 @@
 {
   "name": "minus",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "private": true,
   "description": "Minus, jeu d'aventure à deux (pilotes jouables)",
   "main": "server.js",
